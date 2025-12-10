@@ -24,27 +24,25 @@ echo "Processing data..."
 # Column 4 = Scheme Name, Column 5 = Net Asset Value
 
 # Extract Scheme Name and Asset Value (Net Asset Value)
+# AMFI format: Scheme Code;ISIN Div Payout/ISIN Growth;ISIN Div Reinvestment;Scheme Name;Net Asset Value;Date
 awk -F';' '
 BEGIN {
     print "Scheme Name\tAsset Value"
 }
 {
-    # Skip header lines and empty lines
-    # Process lines that have at least 5 columns and don't start with header text
-    if (NF >= 5 && $1 !~ /^[A-Za-z ]*Code/ && $1 !~ /^[0-9]*$/ || NF >= 5) {
-        # Check if first column looks like a scheme code (numeric or alphanumeric)
-        if ($1 ~ /^[0-9A-Z]+$/ && length($1) > 0) {
-            scheme_name = $4
-            asset_value = $5  # Net Asset Value
-            
-            # Clean up whitespace
-            gsub(/^[ \t]+|[ \t]+$/, "", scheme_name)
-            gsub(/^[ \t]+|[ \t]+$/, "", asset_value)
-            
-            # Only print if we have valid data (asset value should be numeric)
-            if (scheme_name != "" && asset_value != "" && asset_value ~ /^[0-9.]+$/) {
-                print scheme_name "\t" asset_value
-            }
+    # Skip header lines, empty lines, and lines with insufficient columns
+    # Process data rows: first column should be a scheme code (numeric)
+    if (NF >= 5 && $1 ~ /^[0-9]+$/ && $1 != "") {
+        scheme_name = $4
+        asset_value = $5  # Net Asset Value
+        
+        # Clean up whitespace
+        gsub(/^[ \t]+|[ \t]+$/, "", scheme_name)
+        gsub(/^[ \t]+|[ \t]+$/, "", asset_value)
+        
+        # Only print if we have valid data (asset value should be numeric)
+        if (scheme_name != "" && asset_value != "" && asset_value ~ /^[0-9.]+$/) {
+            print scheme_name "\t" asset_value
         }
     }
 }' /tmp/amfi_data.txt > "$TSV_FILE"
