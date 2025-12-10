@@ -92,6 +92,5 @@ AffinityAnswers/
 └── README.md
 ```
 
-## Author
-Solutions prepared for AffinityAnswers coding assessment.
+
 
